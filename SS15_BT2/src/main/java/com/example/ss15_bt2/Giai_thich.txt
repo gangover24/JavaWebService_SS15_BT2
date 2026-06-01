@@ -1,0 +1,84 @@
+1. Sự khác nhau giữa CSRF của Web và REST API
+Ứng dụng Web truyền thống (Session-Based)
+
+Hoạt động như sau:
+
+User Login
+      ↓
+Server tạo Session
+      ↓
+SessionID lưu trong Cookie
+      ↓
+Browser tự gửi Cookie mỗi request
+
+Ví dụ:
+
+POST /transfer-money
+Cookie: JSESSIONID=abc123
+
+Vấn đề:
+
+Nếu hacker lừa người dùng truy cập website độc hại thì trình duyệt vẫn tự động gửi cookie.
+
+Kẻ tấn công có thể giả mạo request.
+
+Đó gọi là:
+
+Cross Site Request Forgery (CSRF)
+
+Spring Security sinh ra CSRF Token để chống việc này.
+
+REST API (Stateless / Token-Based)
+
+API Mobile thường:
+
+POST /api/orders
+
+Authorization: Bearer eyJhbGciOi...
+
+Đặc điểm:
+
+Không dùng Session
+Không dùng JSESSIONID
+Không tự động gửi Cookie
+Client chủ động gửi JWT Token
+
+Do đó:
+
+CSRF gần như không còn ý nghĩa
+
+vì trình duyệt không tự động gửi JWT cho hacker.
+
+2. Tại sao không được tắt CSRF bừa bãi?
+
+Ví dụ:
+
+Ngân hàng dùng:
+
+Cookie: JSESSIONID=123456
+
+Nếu cấu hình:
+
+csrf(csrf -> csrf.disable())
+
+thì hacker có thể tạo form:
+
+<form action="https://bank.com/transfer" method="post">
+    <input name="money" value="10000000">
+</form>
+
+Khi nạn nhân mở trang web độc hại:
+
+Browser tự gửi Cookie
+↓
+Request hợp lệ
+↓
+Chuyển tiền thành công
+
+=> Lỗ hổng bảo mật rất nghiêm trọng.
+
+Kết luận:
+
+Hệ thống	CSRF
+Session + Cookie	Phải bật
+JWT/API Stateless	Có thể tắt
